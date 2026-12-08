@@ -248,7 +248,7 @@ cards.forEach(card=>card.querySelector('.project-details')?.addEventListener('cl
  trigger=e.currentTarget;
  const title=card.querySelector('.project-title').textContent;
  document.getElementById('projectDialogTitle').textContent=title;
- for(const id of ["wirelessEVProjectMedia", "aerialsarProjectMedia", "cleenProjectMedia", "antiDroneMedia", "objectTrackingMedia", "smartBillingMedia"]){const media=document.getElementById(id);if(media)media.hidden=id!==card.dataset.media;}
+ for(const id of ["wirelessEVProjectMedia", "aerialsarProjectMedia", "cleenProjectMedia", "antiDroneMedia", "objectTrackingMedia", "smartBillingMedia", "canProjectMedia"]){const media=document.getElementById(id);if(media)media.hidden=id!==card.dataset.media;}
  document.getElementById('projectDialogDesc').textContent=card.querySelector('.project-desc').textContent;
  document.getElementById('projectDialogTech').replaceChildren(...[...card.querySelectorAll('.project-tech span')].map(el=>el.cloneNode(true)));
  document.getElementById('projectDialogFeatures').replaceChildren(...[...card.querySelectorAll('.project-features li')].map(el=>el.cloneNode(true)));
@@ -280,3 +280,17 @@ document.getElementById('requestRecommendation')?.addEventListener('click', () =
     (name && !name.value.trim() ? name : message)?.focus({preventScroll:true});
   });
 });
+
+/* Engineering interaction layer */
+(()=>{
+document.querySelectorAll('[data-system-diagram]').forEach(diagram=>{diagram.querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>{diagram.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));diagram.querySelector('p').textContent=btn.dataset.description;}));});
+const normal=s=>s.trim().toLowerCase();
+const entries=[...document.querySelectorAll('#projects .project-card,#publications .pub-card')].map((card,i)=>{if(!card.id)card.id='skill-work-'+i;return {card,title:card.querySelector('.project-title,.pub-title')?.textContent?.trim(),tags:[...card.querySelectorAll('.project-tech span,.pub-tags span')].map(t=>normal(t.textContent))};});
+const buttons=[...document.querySelectorAll('.skill-filter')], results=document.getElementById('skillResults'), list=document.getElementById('skillResultList'), status=document.getElementById('skillResultStatus');
+function clear(){buttons.forEach(b=>b.setAttribute('aria-pressed','false'));results.hidden=true;list.replaceChildren();}
+buttons.forEach(btn=>btn.addEventListener('click',()=>{const was=btn.getAttribute('aria-pressed')==='true';clear();if(was)return;btn.setAttribute('aria-pressed','true');const key=normal(btn.textContent);const matches=entries.filter(e=>e.title&&e.tags.includes(key));results.hidden=false;status.textContent=matches.length?btn.textContent+' — '+matches.length+' tagged work item(s)':'No explicitly tagged project or paper for '+btn.textContent+'; see technical training and experience.';matches.forEach(e=>{const li=document.createElement('li'),a=document.createElement('a');a.href='#'+e.card.id;a.textContent=e.title;a.addEventListener('click',()=>{document.querySelector('[data-project-filter="all"]')?.click();});li.append(a);list.append(li);});results.scrollIntoView({block:'nearest'});}));
+document.getElementById('clearSkill')?.addEventListener('click',clear);
+document.querySelectorAll('.copy-citation').forEach(btn=>btn.addEventListener('click',async()=>{const parent=btn.closest('details'), status=parent.querySelector('.citation-status');try{await navigator.clipboard.writeText(parent.querySelector('pre').textContent);status.textContent=' Citation copied.';}catch{status.textContent=' Copy unavailable; select the BibTeX text manually.';}}));
+const palette=document.getElementById('commandPalette'), query=document.getElementById('commandQuery'), links=document.getElementById('commandLinks');let previous=null;
+if(palette&&query&&links){const items=[...document.querySelectorAll('#navLinks a')].map(a=>({name:a.textContent.trim(),href:a.getAttribute('href')}));function render(){links.replaceChildren();items.filter(i=>normal(i.name).includes(normal(query.value))).forEach(i=>{const a=document.createElement('a');a.href=i.href;a.textContent=i.name;a.addEventListener('click',()=>palette.close());links.append(a);});}function open(){if(palette.open)return;previous=document.activeElement;query.value='';render();palette.showModal();query.focus();}document.getElementById('commandOpen')?.addEventListener('click',open);document.getElementById('commandClose')?.addEventListener('click',()=>palette.close());query.addEventListener('input',render);query.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();links.querySelector('a')?.click();}});palette.addEventListener('close',()=>previous?.focus({preventScroll:true}));document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();open();}});}
+})();
