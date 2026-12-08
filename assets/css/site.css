@@ -768,3 +768,17 @@ main{display:block;min-width:0;}
 .release-style-12{font-size:12px;color:var(--muted);margin-top:12px;}
 /* Accessible text and stable decorative effects */
 :root:not([data-theme="dark"]) .eyebrow,:root:not([data-theme="dark"]) .doi-link{color:#0e657b;}
+
+/* Technical capabilities: responsive, project-linked skills cards */
+.capability-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.capability-card{padding:26px;display:flex;flex-direction:column;min-width:0;gap:12px}
+.capability-index{font-family:var(--font-mono);font-size:13px;font-weight:600;color:var(--secondary);letter-spacing:.1em}
+.capability-card h3{font-size:20px;line-height:1.35;color:var(--text)}
+.capability-card p{font-size:14px;color:var(--soft-text);line-height:1.65}
+.capability-tags{display:flex;flex-wrap:wrap;gap:7px;margin:3px 0 10px;padding:0;list-style:none}
+.capability-tags li{border:1px solid var(--card-border);border-radius:8px;padding:6px 10px;background:var(--bg-2);color:var(--text);font-size:13px;line-height:1.4}
+.capability-application{margin-top:auto;border-top:1px solid var(--card-border);padding-top:12px}
+.capability-application>span{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:5px}
+.capability-application a{display:inline-flex;align-items:center;gap:5px;min-height:44px;font-size:13px;color:var(--secondary);line-height:1.5;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:950px){.capability-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:580px){.capability-grid{grid-template-columns:minmax(0,1fr);gap:12px}.capability-card{padding:20px}}
