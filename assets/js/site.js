@@ -269,3 +269,14 @@ document.getElementById('projectDialogContact')?.addEventListener('click',()=>{c
 
 /* Accessible navigation */
 const backTop=document.getElementById('backTop');window.addEventListener('scroll',()=>{backTop.hidden=window.scrollY<800;},{passive:true});backTop.addEventListener('click',()=>{window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});});
+
+/* Recommendation requests use the contact form without overwriting existing drafts. */
+document.getElementById('requestRecommendation')?.addEventListener('click', () => {
+  const message = document.getElementById('contactMessage');
+  const name = document.getElementById('contactName');
+  if (message && !message.value.trim()) message.value = 'Hello, I would like to request a copy of your academic recommendation letters. Please let me know the process. Thank you.';
+  requestAnimationFrame(() => {
+    document.getElementById('contact')?.scrollIntoView({block:'start'});
+    (name && !name.value.trim() ? name : message)?.focus({preventScroll:true});
+  });
+});
