@@ -70,6 +70,7 @@ if (contactForm) {
         signal: controller.signal
       });
       if (response.ok) {
+        window.portfolioEvent?.('contact-success','Contact submitted');
         contactForm.reset();
         showStatus('Thank you! Your message has been submitted successfully.', 'success');
       } else {
@@ -307,4 +308,33 @@ document.querySelectorAll('.project-card[data-media]').forEach(card=>{
  cover.addEventListener('pointerleave',stop);document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
 });
 document.querySelectorAll('.related-project-link').forEach(a=>a.addEventListener('click',()=>document.querySelector('[data-project-filter="all"]')?.click()));
+})();
+
+/* Aggregate portfolio interactions; never read or transmit contact field values. */
+(()=>{
+  const emit=(path,title)=>{try{window.goatcounter?.count?.({path,title,event:true,referrer:''});}catch(_){}};
+  window.portfolioEvent=emit;
+  const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,100);
+  document.addEventListener('click',e=>{
+    const target=e.target.closest?.('a,button');if(!target)return;
+    if(target.id==='bookingLink'){emit('booking-click','Booking link clicked');return;}
+    if(target.classList.contains('project-details')){
+      const title=target.closest('.project-card')?.querySelector('.project-title')?.textContent?.trim();
+      if(title)emit('project-'+slug(title),title);return;
+    }
+    if(target.classList.contains('copy-citation')){emit('citation-copy','Copy citation clicked');return;}
+    if(target.tagName!=='A')return;
+    const href=target.getAttribute('href')||'';
+    if(/^(https:\/\/doi\.org\/|https:\/\/ieeexplore\.ieee\.org\/document\/)/.test(href)){
+      const id=href.match(/(\d{8})(?:\/)?$/)?.[1];if(id)emit('paper-'+id,'Research paper '+id);return;
+    }
+    if(href.startsWith('assets/citations/')){emit('citation-download','Citation download clicked');return;}
+    if(href==='assets/professional-summary.pdf'){emit('resume-download','Resume download clicked');return;}
+    if(href==='assets/images/anti-drone/demo.mp4')emit('demo-anti-drone-link','Anti-Drone demo link clicked');
+    if(href==='assets/images/object-tracking/demo.mp4')emit('demo-object-tracking-link','Object Tracking demo link clicked');
+  });
+  ['antiDroneVideo','objectTrackingVideo'].forEach(id=>{
+    const video=document.getElementById(id);if(!video)return;
+    let counted=false;video.addEventListener('play',()=>{if(!counted){counted=true;emit('play-'+slug(id),id==='antiDroneVideo'?'Anti-Drone video played':'Object Tracking video played');}});
+  });
 })();
