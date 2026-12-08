@@ -294,3 +294,17 @@ document.querySelectorAll('.copy-citation').forEach(btn=>btn.addEventListener('c
 const palette=document.getElementById('commandPalette'), query=document.getElementById('commandQuery'), links=document.getElementById('commandLinks');let previous=null;
 if(palette&&query&&links){const items=[...document.querySelectorAll('#navLinks a')].map(a=>({name:a.textContent.trim(),href:a.getAttribute('href')}));function render(){links.replaceChildren();items.filter(i=>normal(i.name).includes(normal(query.value))).forEach(i=>{const a=document.createElement('a');a.href=i.href;a.textContent=i.name;a.addEventListener('click',()=>palette.close());links.append(a);});}function open(){if(palette.open)return;previous=document.activeElement;query.value='';render();palette.showModal();query.focus();}document.getElementById('commandOpen')?.addEventListener('click',open);document.getElementById('commandClose')?.addEventListener('click',()=>palette.close());query.addEventListener('input',render);query.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();links.querySelector('a')?.click();}});palette.addEventListener('close',()=>previous?.focus({preventScroll:true}));document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();open();}});}
 })();
+
+/* Optional, on-demand muted preview for existing demonstration clips. */
+(()=>{
+if(!matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches||navigator.connection?.saveData)return;
+const videos={objectTrackingMedia:'assets/images/object-tracking/demo.mp4',antiDroneMedia:'assets/images/anti-drone/demo.mp4'};
+document.querySelectorAll('.project-card[data-media]').forEach(card=>{
+ const src=videos[card.dataset.media],cover=card.querySelector('.project-visual');if(!src||!cover)return;
+ let video,timer;
+ function stop(){clearTimeout(timer);if(video){video.pause();video.removeAttribute('src');video.load();video.remove();video=null;}}
+ cover.addEventListener('pointerenter',()=>{timer=setTimeout(()=>{if(video)return;video=document.createElement('video');video.muted=true;video.loop=true;video.playsInline=true;video.preload='none';video.className='hover-demo';video.setAttribute('aria-hidden','true');video.src=src;cover.append(video);video.play().catch(stop);},350);});
+ cover.addEventListener('pointerleave',stop);document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+});
+document.querySelectorAll('.related-project-link').forEach(a=>a.addEventListener('click',()=>document.querySelector('[data-project-filter="all"]')?.click()));
+})();
