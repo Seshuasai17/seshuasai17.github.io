@@ -32,94 +32,61 @@ if(window.matchMedia('(hover:hover) and (prefers-reduced-motion: no-preference)'
   });
 }
 
-/* ===== contact form: secure backend submission ===== */
-/* Update this to your deployed backend URL (see /backend/README.md) */
-const CONTACT_API_URL = ''; // Set deployed HTTPS API URL before enabling direct submission.
-
+/* ===== contact form: Formspree submission ===== */
 const contactForm = document.getElementById('contactForm');
 if (contactForm) {
-  const formStatus = contactForm.querySelector('.form-status');
-  const submitBtn = contactForm.querySelector('button[type="submit"]');
-  const submitBtnDefaultText = CONTACT_API_URL ? 'Send Message' : 'Open email draft';
-  submitBtn.textContent = submitBtnDefaultText;
-  submitBtn.hidden = false;
-  if(CONTACT_API_URL)document.getElementById('contactModeNote').textContent='Submit directly through the contact service.';
-
-  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-  function setFormStatus(message, type) {
-    formStatus.textContent = message;
-    formStatus.dataset.status = type;
-  }
-
-  contactForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
-
-    const nameEl = contactForm.querySelector('[name="name"]');
-    const emailEl = contactForm.querySelector('[name="email"]');
-    const messageEl = contactForm.querySelector('[name="message"]');
-    const honeypotEl = contactForm.querySelector('[name="extra_check_7f"]');
-
-    const name = nameEl.value.trim();
-    const email = emailEl.value.trim();
-    const message = messageEl.value.trim();
-
-    if(name.length>100||message.length>2000){setFormStatus('Please keep your name within 100 characters and message within 2000.','error');return;}
-    if (name.length < 2) { setFormStatus('Please enter your name (min 2 characters).', 'error'); nameEl.focus(); return; }
-    if (!emailPattern.test(email)) { setFormStatus('Please enter a valid email address.', 'error'); emailEl.focus(); return; }
-    if (message.length < 10) { setFormStatus('Your message should be at least 10 characters.', 'error'); messageEl.focus(); return; }
-
-    // Honeypot: real visitors never see/fill this field. If it's filled, quietly no-op.
-    if (honeypotEl && honeypotEl.value) {
-      setFormStatus('Please use the direct email link if the form cannot be submitted.', 'info');
+  const status = contactForm.querySelector('.form-status');
+  const button = contactForm.querySelector('button[type="submit"]');
+  let sending = false;
+  const showStatus = (message, type) => {
+    status.textContent = message;
+    status.dataset.status = type;
+  };
+  contactForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (sending) return;
+    const fields = new FormData(contactForm);
+    for (const key of ['name','email','message']) fields.set(key, String(fields.get(key) || '').trim());
+    if (fields.get('name').length < 2 || fields.get('message').length < 10) {
+      showStatus('Please enter your name and a message of at least 10 characters.', 'error');
       return;
     }
-
-    if (!CONTACT_API_URL) {
-      const uri='mailto:seshuasai@gmail.com?subject='+encodeURIComponent('Portfolio enquiry from '+name)+'&body='+encodeURIComponent('Name: '+name+'\nEmail: '+email+'\n\n'+message); if(uri.length>1800){setFormStatus('Message is too long for an email draft link. Use Copy message.','info');return;} window.location.href=uri; setFormStatus('Email draft requested. Please review and send it in your email application. No message has been sent by this site.','info');
+    if (fields.get('_gotcha')) {
+      showStatus('The form could not be submitted. Please reload or use the contact email.', 'error');
       return;
     }
-
-    submitBtn.disabled = true;
-    submitBtn.textContent = 'Sending...';
-    setFormStatus('Sending your message...', 'info');
-
+    sending = true;
+    button.disabled = true;
+    button.textContent = 'Sending…';
+    contactForm.setAttribute('aria-busy','true');
+    showStatus('Sending your message…','info');
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 30000);
     try {
-      const res = await fetch(CONTACT_API_URL, {
+      const response = await fetch(contactForm.action, {
         method: 'POST',
-        signal: AbortSignal.timeout(45000),
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name, email, message,
-          extra_check_7f: honeypotEl ? honeypotEl.value : ''
-        })
+        headers: { Accept: 'application/json' },
+        body: fields,
+        signal: controller.signal
       });
-
-      let data = {};
-      try { data = await res.json(); } catch (_) {}
-
-      if (res.ok && data.success) {
-        setFormStatus("Message sent successfully — I'll get back to you soon!", 'success');
+      if (response.ok) {
         contactForm.reset();
+        showStatus('Thank you! Your message has been submitted successfully.', 'success');
       } else {
-        setFormStatus(data.error || 'Something went wrong. Please try again or email me directly.', 'error');
+        showStatus(response.status === 429 ? 'The contact service is busy. Please try again later.' : 'Your message was not accepted. Please try again or use the contact email.', 'error');
       }
-    } catch (err) {
-      setFormStatus(err.name === 'TimeoutError' || err.name === 'AbortError' ? 'The contact service did not respond in time. Delivery is unconfirmed; use the email link if needed.' : 'Network error. Delivery is unconfirmed. Please check your connection or use the email link.', 'error');
+    } catch (error) {
+      showStatus('Delivery could not be confirmed. Please check your connection before retrying, or use the contact email.', 'error');
     } finally {
-      submitBtn.disabled = false;
-      submitBtn.textContent = submitBtnDefaultText;
+      clearTimeout(timer);
+      sending = false;
+      button.disabled = false;
+      button.textContent = 'Send message';
+      contactForm.removeAttribute('aria-busy');
     }
   });
 }
-
 document.getElementById('printCV')?.addEventListener('click',()=>window.print());
-document.getElementById('copyContact')?.addEventListener('click',async()=>{
- const form=document.getElementById('contactForm');
- const body='Name: '+form.elements.namedItem('name').value+'\nEmail: '+form.elements.namedItem('email').value+'\n\n'+form.elements.namedItem('message').value;
- const status=form.querySelector('.form-status');
- try{await navigator.clipboard.writeText(body);status.textContent='Message copied. Paste it into an email to the address shown.';}catch(e){form.elements.message.focus();form.elements.message.select();status.textContent='Clipboard unavailable. Copy the selected message manually.';}
-});
 
 /* ===== reveal on scroll ===== */
 const revealEls=document.querySelectorAll('.reveal');
