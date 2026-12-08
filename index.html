@@ -785,19 +785,14 @@
 <a aria-label="Email" class="social-icon" href="mailto:seshuasai@gmail.com">✉</a>
 </div>
 </div>
-<form class="form-box glass glow-border reveal" id="contactForm" novalidate="">
-<noscript>Please use the email link to contact me when JavaScript is disabled.</noscript>
+<form class="form-box glass glow-border reveal" id="contactForm" action="https://formspree.io/f/mvkrpkqa" method="POST">
+
 <div class="form-group"><label for="contactName">Name</label><input autocomplete="name" id="contactName" maxlength="100" minlength="2" name="name" placeholder="Your name" required="" type="text"></div>
 <div class="form-group"><label for="contactEmail">Email</label><input autocomplete="email" id="contactEmail" name="email" placeholder="you@example.com" required="" type="email"></div>
 <div class="form-group"><label for="contactMessage">Message</label><textarea id="contactMessage" maxlength="2000" minlength="10" name="message" placeholder="Tell me about the opportunity or idea..." required=""></textarea></div>
-<!-- honeypot field: hidden from real users, bots tend to fill every field -->
-<div aria-hidden="true" class="release-style-9">
-<label for="extra_check_7f">Leave blank</label>
-<input autocomplete="off" id="extra_check_7f" name="extra_check_7f" tabindex="-1" type="text">
-</div>
-<button class="btn btn-primary release-style-10" type="submit">Open email draft</button>
-<p class="cv-note" id="contactModeNote">Direct delivery is not configured. Use the email draft or copy your message; nothing is sent automatically.</p>
-<button class="pub-btn release-style-11" id="copyContact" type="button">Copy message instead</button> <a class="pub-btn" href="mailto:seshuasai@gmail.com">Open email app</a>
+<div hidden aria-hidden="true"><input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></div>
+<button class="btn btn-primary release-style-10" type="submit">Send message</button>
+<p class="cv-note">Your name, email and message are submitted through Formspree to contact me.</p>
 <p aria-live="polite" class="form-status font-mono release-style-12" role="status"></p>
 </form>
 </div>
