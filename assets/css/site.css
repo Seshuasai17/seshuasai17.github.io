@@ -782,3 +782,19 @@ main{display:block;min-width:0;}
 .capability-application a{display:inline-flex;align-items:center;gap:5px;min-height:44px;font-size:13px;color:var(--secondary);line-height:1.5;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:950px){.capability-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:580px){.capability-grid{grid-template-columns:minmax(0,1fr);gap:12px}.capability-card{padding:20px}}
+
+/* Engineering interaction layer */
+.system-diagram{margin:18px 0;padding:16px;border:1px solid var(--card-border);border-radius:12px;background:var(--bg-2)}
+.system-blocks{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0}
+.system-blocks button,.skill-filter{border:1px solid var(--card-border);border-radius:8px;padding:8px 10px;color:var(--text);background:var(--surface);min-height:44px}
+.system-blocks button[aria-pressed="true"],.skill-filter[aria-pressed="true"]{border-color:var(--secondary);color:var(--secondary);outline:1px solid var(--secondary)}
+.system-diagram p,.system-diagram small{color:var(--soft-text);line-height:1.6}
+.capability-tags li{padding:0;border:0;background:transparent}
+.skill-results{padding:16px;border:1px solid var(--card-border);border-radius:12px;margin-bottom:18px;background:var(--surface)}
+.skill-results a,.command-palette a{display:block;padding:12px 8px;color:var(--text);text-decoration:underline}
+.skill-results p{margin-bottom:8px}
+.command-palette{margin:auto;width:min(500px,92vw);max-height:80vh;padding:24px;border:1px solid var(--card-border);border-radius:16px;background:var(--surface);color:var(--text)}
+.command-palette::backdrop{background:rgba(0,0,0,.65)}
+.command-palette input{display:block;width:100%;padding:12px;margin:8px 0;border:1px solid var(--card-border);background:var(--bg);color:var(--text);border-radius:8px}
+.command-trigger kbd{font-size:10px;margin-left:4px}
+@media(max-width:1100px){.command-trigger{display:none}}
