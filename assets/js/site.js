@@ -207,7 +207,7 @@ function renderGallery(filter){
  galleryCount.textContent=visiblePhotos.length+' photo'+(visiblePhotos.length===1?'':'s');
  visiblePhotos.forEach((item,i)=>{
   const button=document.createElement('button');button.type='button';button.className='masonry-item';button.setAttribute('aria-label','View '+item.label);
-  const img=document.createElement('img');img.width=item.width;img.height=item.height;img.src=item.img;img.alt=item.label;img.loading='lazy';img.decoding='async';
+  const img=document.createElement('img');img.width=item.width;img.height=item.height;img.src=item.img;img.alt='';img.loading='lazy';img.decoding='async';
   const label=document.createElement('span');label.className='gallery-tile-caption';label.textContent=item.label;
   button.append(img,label);button.addEventListener('click',()=>{galleryTrigger=button;displayGalleryPhoto(i);galleryDialog.showModal();});
   masonryGrid.append(button);
@@ -227,7 +227,7 @@ document.getElementById('galleryPrev')?.addEventListener('click',()=>displayGall
 document.getElementById('galleryNext')?.addEventListener('click',()=>displayGalleryPhoto(activePhoto+1));
 document.getElementById('galleryClose')?.addEventListener('click',closeGallery);
 galleryDialog.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();displayGalleryPhoto(activePhoto-1);}if(e.key==='ArrowRight'){e.preventDefault();displayGalleryPhoto(activePhoto+1);}});
-galleryDialog.addEventListener('close',()=>{galleryFullImage.removeAttribute('src');galleryTrigger?.focus();});
+galleryDialog.addEventListener('close',()=>{galleryFullImage.src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';galleryFullImage.alt='';galleryTrigger?.focus();});
 renderGallery('all');
 
 /* ===== floating particles canvas ===== */
