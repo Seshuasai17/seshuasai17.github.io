@@ -87,7 +87,7 @@ if (contactForm) {
     }
   });
 }
-document.getElementById('printCV')?.addEventListener('click',()=>window.print());
+
 
 /* ===== reveal on scroll ===== */
 const revealEls=document.querySelectorAll('.reveal');
@@ -329,7 +329,7 @@ document.querySelectorAll('.related-project-link').forEach(a=>a.addEventListener
       const id=href.match(/(\d{8})(?:\/)?$/)?.[1];if(id)emit('paper-'+id,'Research paper '+id);return;
     }
     if(href.startsWith('assets/citations/')){emit('citation-download','Citation download clicked');return;}
-    if(href==='assets/professional-summary.pdf'){emit('resume-download','Resume download clicked');return;}
+    if(href==='assets/Seshua_Sai_Murali_Krishnan_CV.pdf'||href==='assets/Seshua_Sai_Murali_Krishnan_Europass_CV.pdf'){emit('resume-download','Resume download clicked');return;}
     if(href==='assets/images/anti-drone/demo.mp4')emit('demo-anti-drone-link','Anti-Drone demo link clicked');
     if(href==='assets/images/object-tracking/demo.mp4')emit('demo-object-tracking-link','Object Tracking demo link clicked');
   });
@@ -338,3 +338,16 @@ document.querySelectorAll('.related-project-link').forEach(a=>a.addEventListener
     let counted=false;video.addEventListener('play',()=>{if(!counted){counted=true;emit('play-'+slug(id),id==='antiDroneVideo'?'Anti-Drone video played':'Object Tracking video played');}});
   });
 })();
+
+document.querySelectorAll('#resume [data-cv]').forEach(link => {
+  link.addEventListener('click', event => {
+    const frame = document.querySelector('#resume .cv-preview');
+    if (!frame || !frame.offsetWidth || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    frame.title = link.dataset.cv + ' CV';
+    frame.src = link.href + '#view=FitH';
+    const caption = document.getElementById('cv-caption');
+    caption.textContent = frame.title + ' · PDF · 2 pages';
+    caption.scrollIntoView({block:'center'});
+  });
+});
