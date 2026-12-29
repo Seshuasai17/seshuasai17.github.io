@@ -6,10 +6,10 @@ const { resolve, join, extname } = require('node:path');
 const { execFileSync } = require('node:child_process');
 const assert = require('node:assert/strict');
 const root = resolve(__dirname, '..');
-const out = resolve(root, '../portfolio-qa');
+const out = resolve(root, process.env.CI ? 'portfolio-qa' : '../portfolio-qa');
 mkdirSync(out, {recursive:true});
 const mime = {'.js':'text/javascript','.css':'text/css','.html':'text/html','.webp':'image/webp',
-  '.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml','.pdf':'application/pdf','.mp4':'video/mp4'};
+  '.avif':'image/avif','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml','.pdf':'application/pdf','.mp4':'video/mp4'};
 const baseline = process.env.BASELINE_REF || 'main';
 const server = createServer((req,res) => {
   const [,version,...parts] = new URL(req.url,'http://localhost').pathname.split('/');
@@ -18,7 +18,12 @@ const server = createServer((req,res) => {
     res.writeHead(404).end(); return;
   }
   try {
-    const data = version === 'before' ? execFileSync('git',['show',baseline+':'+path],{cwd:root,maxBuffer:10e6}) : readFileSync(join(root,path));
+    let data = version === 'before' ? execFileSync('git',['show',baseline+':'+path],{cwd:root,maxBuffer:10e6}) : readFileSync(join(root,path));
+    if (path === 'index.html') {
+      // Isolate the fixture without intercepting WebKit's native media-control URLs.
+      data = Buffer.from(data.toString().replace(/<script data-goatcounter=[^>]+><\/script>/,''));
+      res.setHeader('Content-Security-Policy', "default-src 'self' data: blob: 'unsafe-inline'; form-action 'none'");
+    }
     const range = /^bytes=(\d+)-(\d*)/.exec(req.headers.range || '');
     const from = range ? Number(range[1]) : 0;
     const to = Math.min(data.length-1, Number(range?.[2] || data.length-1));
@@ -41,6 +46,7 @@ async function interact(page,width) {
   await el('#commandQuery').fill('Europass');
   assert.equal(await el('#commandLinks a').first().getAttribute('href'),'#resume');
   await page.keyboard.press('Escape');
+  await el('#commandPalette').waitFor({state:'hidden'});
   await el('[data-project-filter="power"]').click();
   assert.equal(await el('.project-card:visible').count(),1);
   await el('[data-project-filter="all"]').click();
@@ -67,7 +73,7 @@ async function interact(page,width) {
   for (const id of ['antiDrone','objectTracking']) {
     await el('[data-media="'+id+'Media"] .project-details').click();
     const player=el('#'+id+'Video');
-    await player.evaluate(video=>video.play());
+    await player.evaluate(video=>Promise.race([video.play(),new Promise((_,reject)=>setTimeout(()=>reject(Error('Video playback did not start')),7000))]));
     await page.waitForFunction(id=>document.getElementById(id).currentTime>0.1,id+'Video');
     await page.keyboard.press('Escape');
     await page.waitForFunction(id=>document.getElementById(id).paused,id+'Video');
@@ -95,12 +101,6 @@ async function check(engine,origin) {
       page.setDefaultTimeout(8000);
       const errors=[];
       page.on('console',msg=>{if(msg.type()==='error')errors.push(msg.text())});
-      await ctx.route('**/*',route=>{
-        const req=route.request();
-        if(req.url().startsWith(origin+'/') && ['GET','HEAD'].includes(req.method())) return route.continue();
-        if(req.url()==='https://gc.zgo.at/count.js') return route.fulfill({status:200,body:'',contentType:'text/javascript'});
-        return route.abort();
-      });
       page.on('pageerror',e=>errors.push(e.message));
       page.on('response',r=>{if(r.status()>=400)errors.push(r.url())});
       await page.addInitScript(()=>{
@@ -132,7 +132,14 @@ async function check(engine,origin) {
         await page.locator('#themeToggle').click();
         assert.notEqual(await page.locator('html').getAttribute('data-theme'),theme);
         await page.locator('#themeToggle').click();
-        if([375,1440].includes(width) && theme==='light') await interact(page,width);
+        if ([375,1440].includes(width) && theme==='light') {
+          for (const id of ['projects','resume']) {
+            await page.locator('#'+id).evaluate(section=>section.scrollIntoView());
+            await page.evaluate(()=>Promise.all([...document.images].filter(img=>img.getBoundingClientRect().top<innerHeight && img.getBoundingClientRect().bottom>0 && img.offsetWidth).map(img=>img.decode())));
+            await page.screenshot({path:join(out,label+'-'+id+'.png')});
+          }
+          await interact(page,width);
+        }
         assert.deepEqual(errors,[]);
       }
       console.log('Checked',label);

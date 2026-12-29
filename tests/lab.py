@@ -5,7 +5,7 @@ from pathlib import Path
 import json, os, shutil, statistics, subprocess, tempfile, threading
 
 root = Path(__file__).resolve().parents[1]
-out = root.parent / 'lab-reports'
+out = (root if os.getenv('CI') else root.parent) / 'lab-reports'
 out.mkdir(exist_ok=True)
 base = os.environ.get('BASELINE_REF', 'main')
 class Quiet(SimpleHTTPRequestHandler):
