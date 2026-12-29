@@ -47,14 +47,14 @@ for tag, a in doc.elements:
             assert a.get('loading') == 'lazy', a
     if tag == 'video':
         assert a.get('preload') == 'none' and 'src' not in a and 'controls' in a
-        assert a['data-src'].endswith('.mp4') and a['data-poster']
+        assert a['data-src'].endswith('.mp4') and a['data-poster'] and a['data-webm'].endswith('.webm')
     if tag == 'dialog':
         assert a.get('aria-label') or a.get('aria-labelledby')
     if 'data-modal-open' in a:
         assert a['data-modal-open'] + ':{' in js
     if a.get('rel') == 'canonical':
         assert a['href'] == canonical
-    for key in ('src', 'href', 'poster', 'data-src', 'data-poster', 'action'):
+    for key in ('src', 'href', 'poster', 'data-src', 'data-webm', 'data-poster', 'action'):
         url = urlsplit(a.get(key, ''))
         if url.scheme:
             assert url.scheme in ('data','https','mailto')

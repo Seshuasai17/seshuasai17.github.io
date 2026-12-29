@@ -177,6 +177,13 @@ const dialog=document.getElementById('projectDialog');
 if(!dialog||!count||!['projectDialogTitle','projectDialogDesc','projectDialogTech','projectDialogFeatures'].every(id=>document.getElementById(id)))return;
 let trigger=null;
 let activeFilter='all';
+// Choose a supported format for the direct link and inline player without fetching video.
+for (const video of dialog.querySelectorAll('video[data-webm]')) {
+  if (video.canPlayType('video/mp4; codecs="avc1.42E01E"') || !video.canPlayType('video/webm; codecs="vp8"')) continue;
+  const link = document.querySelector('a[href="' + video.dataset.src + '"]');
+  if (link) link.href = video.dataset.webm;
+  video.dataset.src = video.dataset.webm;
+}
 function filterProjects(){let visible=0;cards.forEach(card=>{const show=(activeFilter==='all'||card.dataset.projectCategory.split(' ').includes(activeFilter));card.hidden=!show;if(show)visible++;});count.textContent=visible+' project'+(visible===1?'':'s');}
 filters.forEach(btn=>btn.addEventListener('click',()=>{activeFilter=btn.dataset.projectFilter;filters.forEach(b=>{const selected=b===btn;b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected));});filterProjects();}));
 cards.forEach(card=>card.querySelector('.project-details')?.addEventListener('click',e=>{
@@ -283,8 +290,8 @@ revealLinkedProject();
     }
     if(href.startsWith('assets/citations/')){emit('citation-download','Citation download clicked');return;}
     if(target.hasAttribute('download') && (href==='assets/Seshua_Sai_Murali_Krishnan_CV.pdf'||href==='assets/Seshua_Sai_Murali_Krishnan_Europass_CV.pdf')){emit('resume-download','Resume download clicked');return;}
-    if(href==='assets/images/anti-drone/demo.mp4')emit('demo-anti-drone-link','Anti-Drone demo link clicked');
-    if(href==='assets/images/object-tracking/demo.mp4')emit('demo-object-tracking-link','Object Tracking demo link clicked');
+    if(/^assets\/images\/anti-drone\/demo\.(mp4|webm)$/.test(href))emit('demo-anti-drone-link','Anti-Drone demo link clicked');
+    if(/^assets\/images\/object-tracking\/demo\.(mp4|webm)$/.test(href))emit('demo-object-tracking-link','Object Tracking demo link clicked');
   });
   ['antiDroneVideo','objectTrackingVideo'].forEach(id=>{
     const video=document.getElementById(id);if(!video)return;

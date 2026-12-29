@@ -9,7 +9,7 @@ const root = resolve(__dirname, '..');
 const out = resolve(root, process.env.CI ? 'portfolio-qa' : '../portfolio-qa');
 mkdirSync(out, {recursive:true});
 const mime = {'.js':'text/javascript','.css':'text/css','.html':'text/html','.webp':'image/webp',
-  '.avif':'image/avif','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml','.pdf':'application/pdf','.mp4':'video/mp4'};
+  '.avif':'image/avif','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml','.pdf':'application/pdf','.mp4':'video/mp4','.webm':'video/webm'};
 const baseline = process.env.BASELINE_REF || 'main';
 const server = createServer((req,res) => {
   const [,version,...parts] = new URL(req.url,'http://localhost').pathname.split('/');
@@ -75,6 +75,9 @@ async function interact(page,width) {
     const player=el('#'+id+'Video');
     await player.evaluate(video=>Promise.race([video.play(),new Promise((_,reject)=>setTimeout(()=>reject(Error('Video playback did not start')),7000))]));
     await page.waitForFunction(id=>document.getElementById(id).currentTime>0.1,id+'Video');
+    const source = await player.evaluate(video=>video.currentSrc);
+    assert(source.endsWith(await el('[data-media="'+id+'Media"] a[href*="demo."]').getAttribute('href')));
+    console.log('Playback confirmed',id,source.split('/').pop());
     await page.keyboard.press('Escape');
     await page.waitForFunction(id=>document.getElementById(id).paused,id+'Video');
   }
@@ -121,7 +124,7 @@ async function check(engine,origin) {
         const entries=performance.getEntries().filter(e=>['navigation','resource'].includes(e.entryType)&&e.name.startsWith(location.origin));
         return {...window.vitals,requests:entries.length,bytes:entries.reduce((n,e)=>n+e.transferSize,0),
           overflow:document.documentElement.scrollWidth>innerWidth,theme:document.documentElement.dataset.theme,
-          videos:entries.filter(e=>e.name.endsWith('.mp4')).length};
+          videos:entries.filter(e=>/\.(mp4|webm)$/.test(e.name)).length};
       });
       rows.push({label,...result,errors});
       await page.screenshot({path:join(out,label+'.png')});
