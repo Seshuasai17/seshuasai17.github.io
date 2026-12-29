@@ -1,0 +1,55 @@
+name: Portfolio browser and Lighthouse checks
+on:
+  push:
+    branches: [portfolio/visitor-experience]
+permissions:
+  contents: read
+concurrency:
+  group: portfolio-review-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  BASELINE_REF: 63721aef392a57d64b40445113a2aa299fefbc1a
+jobs:
+  browsers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          python3 tests/check.py
+          node --check assets/js/site.js
+          npm install --no-save --ignore-scripts playwright@1.56.1
+          npx playwright install --with-deps chromium webkit
+      - run: node tests/browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: portfolio-screenshots
+          path: portfolio-qa/
+          retention-days: 7
+  lighthouse:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          npm install --no-save --ignore-scripts lighthouse@12.8.2
+          python3 tests/lab.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-reports
+          path: lab-reports/
+          retention-days: 7
