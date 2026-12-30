@@ -12,6 +12,8 @@ I study electronics and communication engineering at Chennai Institute of Techno
 
 ## IEEE ICASST 2026
 
+[IEEE Xplore author profile](https://ieeexplore.ieee.org/author/632771372915159)
+
 | Paper topic | IEEE Xplore | Citation |
 | --- | --- | --- |
 | Smart-grid energy management | [11484188](https://ieeexplore.ieee.org/document/11484188) | [BibTeX](assets/citations/ieee-11484188.bib) |
