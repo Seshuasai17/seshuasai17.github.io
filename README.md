@@ -12,7 +12,7 @@ I study electronics and communication engineering at Chennai Institute of Techno
 
 ## IEEE ICASST 2026
 
-[IEEE Xplore author profile](https://ieeexplore.ieee.org/author/632771372915159)
+[IEEE Xplore author profile](https://ieeexplore.ieee.org/author/632771372915159) · [Semantic Scholar](https://www.semanticscholar.org/author/Seshua-Sai-M/2431548270)
 
 | Paper topic | IEEE Xplore | Citation |
 | --- | --- | --- |
